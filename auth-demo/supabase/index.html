@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Личный кабинет · Supabase</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <main class="shell">
+    <a class="back" href="../">← Выбор сервиса</a>
+    <article class="card">
+      <p class="service">Supabase</p>
+      <h1>Личный кабинет</h1>
+      <div id="guest">
+        <div class="switch" role="group" aria-label="Действие">
+          <button type="button" data-mode="login" aria-pressed="true" aria-controls="login">Вход</button>
+          <button type="button" data-mode="register" aria-pressed="false" aria-controls="register">Регистрация</button>
+        </div>
+        <form id="login" method="post" aria-label="Вход">
+          <fieldset disabled>
+            <label for="login-email">Электронная почта</label>
+            <input id="login-email" type="email" name="email" autocomplete="username" required>
+            <label for="login-password">Пароль</label>
+            <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+            <button type="submit" class="primary">Войти</button>
+          </fieldset>
+        </form>
+        <form id="register" method="post" aria-label="Регистрация" hidden>
+          <fieldset disabled>
+            <label for="register-name">Имя</label>
+            <input id="register-name" name="name" autocomplete="name" required>
+            <label for="register-email">Электронная почта</label>
+            <input id="register-email" type="email" name="email" autocomplete="email" required>
+            <label for="register-password">Пароль</label>
+            <input id="register-password" type="password" name="password" autocomplete="new-password" minlength="6" required>
+            <button type="submit" class="primary">Создать аккаунт</button>
+          </fieldset>
+        </form>
+        <div id="social" hidden>
+          <p class="divider">или продолжить через</p>
+          <div class="providers">
+            <button type="button" data-provider="google" disabled>Google</button>
+            <button type="button" data-provider="github" disabled>GitHub</button>
+            <button type="button" data-provider="apple" disabled>Apple</button>
+          </div>
+        </div>
+      </div>
+      <section id="account" hidden aria-label="Профиль">
+        <h2 id="account-name"></h2>
+        <p id="account-email"></p>
+        <button id="logout" type="button" class="primary" disabled>Выйти</button>
+      </section>
+      <noscript>Для входа включите JavaScript в браузере.</noscript>
+      <p id="status" role="status" aria-live="polite"></p>
+    </article>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
