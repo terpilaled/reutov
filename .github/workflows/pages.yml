@@ -1,0 +1,57 @@
+name: Publish demo site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch 3.38.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Test and build the counter
+        working-directory: auth-demo/flutter
+        run: |
+          flutter config --no-analytics
+          flutter pub get
+          flutter analyze --no-pub
+          flutter test --no-pub
+          flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href /reutov/auth-demo/flutter/
+      - name: Assemble the site
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/auth-demo/flutter"
+          git archive HEAD -- . ':(exclude).github' ':(exclude)auth-demo/flutter' | tar -xf - -C "$RUNNER_TEMP/site"
+          cp -a auth-demo/flutter/build/web/. "$RUNNER_TEMP/site/auth-demo/flutter/"
+          test -s "$RUNNER_TEMP/site/auth-demo/flutter/main.dart.js"
+          test -s "$RUNNER_TEMP/site/auth-demo/firebase/index.html"
+          test -s "$RUNNER_TEMP/site/auth-demo/supabase/index.html"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

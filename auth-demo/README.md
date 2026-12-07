@@ -1,8 +1,10 @@
-# Личный кабинет · Firebase и Supabase
+# Firebase, Supabase и Flutter
 
 В Firebase-версии доступны регистрация по почте и вход через Google и GitHub. [Открыть страницу Firebase](https://terpilaled.github.io/reutov/auth-demo/firebase/).
 
 Supabase-версия подключена к проекту `reutov-auth`. На этой странице доступна форма входа по почте и паролю. [Открыть страницу Supabase](https://terpilaled.github.io/reutov/auth-demo/supabase/).
+
+[Открыть стандартный счётчик Flutter](https://terpilaled.github.io/reutov/auth-demo/flutter/). Кнопка **+** увеличивает значение на один. После перезагрузки счётчик начинается с нуля. Для запуска из исходников откройте каталог `auth-demo/flutter` и выполните `flutter run -d chrome`.
 
 Две русскоязычные версии страницы регистрации и входа для репозитория `terpilaled/reutov`. Пользователь выбирает сервис, регистрируется по имени, почте и паролю или входит через подключённого провайдера. После входа видны имя, почта и кнопка выхода. Сессия восстанавливается после обновления страницы. У каждого сервиса свои аккаунты.
 
@@ -58,7 +60,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Чтобы разместить код через браузер, откройте репозиторий, выберите **Add file → Upload files**, перетащите распакованную папку `auth-demo` целиком и нажмите **Commit changes**. В GitHub должны появиться пути `auth-demo/firebase/index.html` и `auth-demo/supabase/index.html`.
 
-GitHub Pages публикует сайт из корня ветки `main`. [Открыть страницу выбора сервиса](https://terpilaled.github.io/reutov/auth-demo/).
+GitHub Actions проверяет счётчик, собирает его для браузера и публикует сайт при обновлении ветки `main`. [Открыть страницу выбора сервиса](https://terpilaled.github.io/reutov/auth-demo/).
 
 ## Как проверить подключение
 
