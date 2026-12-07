@@ -1,6 +1,6 @@
 # Firebase, Supabase и Flutter
 
-В Firebase-версии доступны регистрация по почте и вход через Google и GitHub. [Открыть страницу Firebase](https://terpilaled.github.io/reutov/auth-demo/firebase/).
+Кабинет Firebase написан на Flutter Web с пакетами `firebase_core` и `firebase_auth`. Доступны регистрация по почте и вход через Google и GitHub. [Открыть страницу Firebase](https://terpilaled.github.io/reutov/auth-demo/firebase/).
 
 В проекте Supabase `reutov-auth` регистрация по почте и паролю сразу открывает кабинет. В настройках **Authentication → Sign In / Providers → User Signups** выключен **Confirm email**. [Открыть страницу Supabase](https://terpilaled.github.io/reutov/auth-demo/supabase/).
 
@@ -12,7 +12,7 @@
 
 | Сервис | Что сделать в консоли | Что скопировать в проект |
 | --- | --- | --- |
-| [Firebase Console](https://console.firebase.google.com/) | Создайте проект, добавьте веб-приложение кнопкой **Web** (`</>`). Откройте **Authentication → Get started → Sign-in method** и включите **Email/Password**. | В **Project settings → General → Your apps → SDK setup and configuration → Config** скопируйте объект `firebaseConfig` в [firebase/config.js](./firebase/config.js). |
+| [Firebase Console](https://console.firebase.google.com/) | Создайте проект, добавьте веб-приложение кнопкой **Web** (`</>`). Откройте **Authentication → Get started → Sign-in method** и включите **Email/Password**. | В **Project settings → General → Your apps → SDK setup and configuration → Config** перенесите публичные параметры веб-приложения в [firebase_options.dart](./firebase/lib/firebase_options.dart). |
 | [Supabase Dashboard](https://supabase.com/dashboard) | Создайте проект через **New project**. Укажите пароль базы в консоли. В **Authentication → Sign In / Providers → Email** проверьте, что вход по почте и регистрация пользователей разрешены. | В окне **Connect** скопируйте **Project URL** и **Publishable key** (`sb_publishable_…`) в [supabase/config.js](./supabase/config.js). Публичный ключ также доступен в **Settings → API Keys**. |
 
 Если настройку файлов выполняет другой человек, передайте ему только эти публичные значения. Пароль базы, ключи `sb_secret_…` и `service_role`, JSON сервисного аккаунта, OAuth Client Secret и ключ Apple `.p8` храните в соответствующих консолях.
@@ -25,7 +25,7 @@
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Откройте [страницу выбора](http://localhost:8000/), [Firebase](http://localhost:8000/auth-demo/firebase/) или [Supabase](http://localhost:8000/auth-demo/supabase/). Для загрузки SDK браузеру нужен интернет. Команда останавливается сочетанием Ctrl+C.
+Откройте [страницу выбора](http://localhost:8000/) или [Supabase](http://localhost:8000/auth-demo/supabase/). Для запуска кабинета Firebase откройте каталог `auth-demo/firebase` и выполните `flutter run -d chrome`. Для загрузки SDK браузеру нужен интернет. Команда останавливается сочетанием Ctrl+C.
 
 ## Адреса для входа
 
@@ -50,15 +50,15 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 **Адрес возврата у провайдера** берите из консоли конкретного проекта. Для стандартного домена Firebase он имеет вид `https://<project-id>.firebaseapp.com/__/auth/handler`, для Supabase — `https://<project-ref>.supabase.co/auth/v1/callback`. Страницу приложения из предыдущей таблицы указывайте в настройках возврата Supabase.
 
-Инструкции для Firebase: [почта](https://firebase.google.com/docs/auth/web/password-auth), [Google](https://firebase.google.com/docs/auth/web/google-signin), [GitHub](https://firebase.google.com/docs/auth/web/github-auth), [Apple](https://firebase.google.com/docs/auth/web/apple).
+Инструкции для FlutterFire: [почта и пароль](https://firebase.google.com/docs/auth/flutter/password-auth), [вход через провайдеров](https://firebase.google.com/docs/auth/flutter/federated-auth).
 
 Инструкции для Supabase: [почта](https://supabase.com/docs/guides/auth/passwords), [SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [адреса возврата](https://supabase.com/docs/guides/auth/redirect-urls), [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), [GitHub](https://supabase.com/docs/guides/auth/social-sign-in/auth-github), [Apple](https://supabase.com/docs/guides/auth/social-sign-in/auth-apple).
 
 ## Репозиторий и публикация сайта
 
-Чтобы разместить код через браузер, откройте репозиторий, выберите **Add file → Upload files**, перетащите распакованную папку `auth-demo` целиком и нажмите **Commit changes**. В GitHub должны появиться пути `auth-demo/firebase/index.html` и `auth-demo/supabase/index.html`.
+Чтобы разместить код через браузер, откройте репозиторий, выберите **Add file → Upload files**, перетащите распакованную папку `auth-demo` целиком и нажмите **Commit changes**. В GitHub должны появиться пути `auth-demo/firebase/lib/main.dart` и `auth-demo/supabase/index.html`.
 
-GitHub Actions проверяет формы входа и счётчик, собирает Flutter для браузера и публикует сайт при обновлении ветки `main`. [Открыть главную страницу](https://terpilaled.github.io/reutov/).
+GitHub Actions проверяет формы входа и счётчик, собирает оба приложения Flutter для браузера и публикует сайт при обновлении ветки `main`. [Открыть главную страницу](https://terpilaled.github.io/reutov/).
 
 ## Как проверить подключение
 

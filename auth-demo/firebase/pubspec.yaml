@@ -1,0 +1,19 @@
+name: reutov_firebase
+description: Flutter web client for Reutov Firebase Authentication.
+publish_to: none
+version: 1.0.0
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  firebase_core: 4.3.0
+  firebase_auth: 6.1.3
+  web: ^1.1.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

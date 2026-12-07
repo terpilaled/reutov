@@ -32,11 +32,21 @@ jobs:
           flutter analyze --no-pub
           flutter test --no-pub
           flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href /reutov/auth-demo/flutter/
+      - name: Test and build the Flutter Firebase app
+        working-directory: auth-demo/firebase
+        run: |
+          flutter pub get
+          flutter analyze --no-pub
+          flutter test --no-pub
+          flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href /reutov/auth-demo/firebase/
       - name: Assemble the site
         run: |
-          mkdir -p "$RUNNER_TEMP/site/auth-demo/flutter"
-          git archive HEAD -- . ':(exclude).github' ':(exclude)tests' ':(exclude)auth-demo/flutter' | tar -xf - -C "$RUNNER_TEMP/site"
+          mkdir -p "$RUNNER_TEMP/site/auth-demo/flutter" "$RUNNER_TEMP/site/auth-demo/firebase"
+          git archive HEAD -- . ':(exclude).github' ':(exclude)tests' ':(exclude)auth-demo/flutter' ':(exclude)auth-demo/firebase' | tar -xf - -C "$RUNNER_TEMP/site"
           cp -a auth-demo/flutter/build/web/. "$RUNNER_TEMP/site/auth-demo/flutter/"
+          cp -a auth-demo/firebase/build/web/. "$RUNNER_TEMP/site/auth-demo/firebase/"
+          test -s "$RUNNER_TEMP/site/index.html"
+          test -s "$RUNNER_TEMP/site/auth-demo/firebase/main.dart.js"
           test -s "$RUNNER_TEMP/site/auth-demo/flutter/main.dart.js"
           test -s "$RUNNER_TEMP/site/auth-demo/firebase/index.html"
           test -s "$RUNNER_TEMP/site/auth-demo/supabase/index.html"
