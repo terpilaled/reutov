@@ -2,7 +2,7 @@
 
 В Firebase-версии доступны регистрация по почте и вход через Google и GitHub. [Открыть страницу Firebase](https://terpilaled.github.io/reutov/auth-demo/firebase/).
 
-Supabase-версия подключена к проекту `reutov-auth`. На этой странице доступна форма входа по почте и паролю. [Открыть страницу Supabase](https://terpilaled.github.io/reutov/auth-demo/supabase/).
+В проекте Supabase `reutov-auth` регистрация по почте и паролю сразу открывает кабинет. В настройках **Authentication → Sign In / Providers → User Signups** выключен **Confirm email**. [Открыть страницу Supabase](https://terpilaled.github.io/reutov/auth-demo/supabase/).
 
 [Открыть стандартный счётчик Flutter](https://terpilaled.github.io/reutov/auth-demo/flutter/). Кнопка **+** увеличивает значение на один. После перезагрузки счётчик начинается с нуля. Для запуска из исходников откройте каталог `auth-demo/flutter` и выполните `flutter run -d chrome`.
 

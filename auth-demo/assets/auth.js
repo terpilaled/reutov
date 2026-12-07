@@ -36,6 +36,7 @@ function report(message = "", kind = "info") {
 }
 
 function showAccount(user) {
+  if (user && !guest.hidden && status.dataset.kind === "error") report();
   guest.hidden = Boolean(user);
   account.hidden = !user;
   document.querySelector("#account-name").textContent = user?.name || (user ? "Вы вошли" : "");
@@ -75,7 +76,7 @@ const messages = {
   "auth/popup-closed-by-user": "Окно входа закрыто. Можно попробовать ещё раз.",
   "auth/operation-not-allowed": "Включите этот способ входа в настройках Firebase Authentication.",
   email_not_confirmed: "Подтвердите почту по ссылке из письма и повторите вход.",
-  email_address_not_authorized: "На этот адрес нельзя отправить письмо. Сейчас регистрация по почте доступна только участникам команды проекта Supabase.",
+  email_address_not_authorized: "Почтовый сервис проекта отклонил этот адрес.",
   over_request_rate_limit: "Слишком много запросов. Подождите немного и попробуйте снова.",
   over_email_send_rate_limit: "Достигнут лимит отправки писем. Проверьте уже полученные письма или попробуйте позже.",
 };
@@ -83,7 +84,8 @@ export function showError(error) {
   if (error?.code === "email_address_not_authorized" && !document.querySelector("#register").hidden) {
     signupEmail.setAttribute("aria-invalid", "true");
   }
-  report(messages[error?.code] || error?.message || "Не удалось выполнить запрос. Попробуйте ещё раз.", "error");
+  const networkError = error?.name === "AuthRetryableFetchError" && !error.status;
+  report(messages[error?.code] || (networkError && "Нет ответа от Supabase. Проверьте соединение и попробуйте снова.") || error?.message || "Не удалось выполнить запрос. Попробуйте ещё раз.", "error");
 }
 
 signupEmail?.addEventListener("input", () => {

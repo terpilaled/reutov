@@ -17,6 +17,7 @@ async function connect() {
   providers.apple.addScope("name");
 
   let render;
+  let savingProfile = false;
   const profile = user => user && ({
     name: user.displayName || user.providerData.find(provider => provider.displayName)?.displayName,
     email: user.email || user.providerData.find(provider => provider.email)?.email,
@@ -26,17 +27,24 @@ async function connect() {
       render = callback;
       await auth.authStateReady();
       callback(profile(auth.currentUser));
-      sdk.onAuthStateChanged(auth, user => callback(profile(user)));
+      sdk.onAuthStateChanged(auth, user => {
+        if (!savingProfile) callback(profile(user));
+      });
     },
     async register({ name, email, password }) {
-      const { user } = await sdk.createUserWithEmailAndPassword(auth, email, password);
+      savingProfile = true;
       try {
-        await sdk.updateProfile(user, { displayName: name });
-      } catch {
-        return "Аккаунт создан. Сохранить имя в профиле не удалось.";
+        const { user } = await sdk.createUserWithEmailAndPassword(auth, email, password);
+        try {
+          await sdk.updateProfile(user, { displayName: name });
+        } catch {
+          return "Аккаунт создан. Сохранить имя в профиле не удалось.";
+        }
+        return "Аккаунт создан.";
+      } finally {
+        savingProfile = false;
+        render(profile(auth.currentUser));
       }
-      render(profile(user));
-      return "Аккаунт создан.";
     },
     async login(email, password) {
       await sdk.signInWithEmailAndPassword(auth, email, password);

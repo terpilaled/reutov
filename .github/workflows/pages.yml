@@ -18,6 +18,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Test registration, sign-in and request recovery
+        run: node --no-warnings --experimental-vm-modules tests/check-auth.cjs
       - name: Install Flutter
         run: |
           git clone --quiet --depth 1 --branch 3.38.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
@@ -33,7 +35,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir -p "$RUNNER_TEMP/site/auth-demo/flutter"
-          git archive HEAD -- . ':(exclude).github' ':(exclude)auth-demo/flutter' | tar -xf - -C "$RUNNER_TEMP/site"
+          git archive HEAD -- . ':(exclude).github' ':(exclude)tests' ':(exclude)auth-demo/flutter' | tar -xf - -C "$RUNNER_TEMP/site"
           cp -a auth-demo/flutter/build/web/. "$RUNNER_TEMP/site/auth-demo/flutter/"
           test -s "$RUNNER_TEMP/site/auth-demo/flutter/main.dart.js"
           test -s "$RUNNER_TEMP/site/auth-demo/firebase/index.html"
