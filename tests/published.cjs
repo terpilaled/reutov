@@ -20,11 +20,11 @@ async function test() {
     args: ['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--force-renderer-accessibility'] });
   const page = await browser.newPage({ viewport: {width: 1100, height: 900}, locale: 'ru-RU' });
   page.setDefaultTimeout(20000);
-  const button = name => page.getByRole('button', {name, exact:true});
+  const button = name => page.getByRole('button', {name, exact:true}).or(page.getByRole('radio',{name,exact:true})).first();
   async function enableSemantics(landmark) {
     const enable = page.getByRole('button', {name:'Enable accessibility'});
     await enable.or(landmark).first().waitFor({state:'attached',timeout:45000});
-    if (await enable.count()) await enable.press('Enter');
+    if (await enable.count()) await enable.dispatchEvent('click');
     await landmark.waitFor({state:'visible', timeout:45000});
   }
   async function input(label, value) {
