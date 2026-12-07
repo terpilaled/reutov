@@ -1,0 +1,19 @@
+name: Test published applications in Chrome
+on:
+  push:
+    branches: [qa/published-flutter]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install browser test driver
+        run: npm install --prefix "$RUNNER_TEMP/browser-tools" --no-audit --no-fund playwright-core@1.58.2
+      - name: Check published applications
+        run: NODE_PATH="$RUNNER_TEMP/browser-tools/node_modules" node tests/published.cjs
