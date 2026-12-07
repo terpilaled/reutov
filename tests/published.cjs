@@ -27,6 +27,14 @@ async function test() {
     if (await enable.count()) await enable.dispatchEvent('click');
     await landmark.waitFor({state:'visible', timeout:45000});
   }
+  async function waitForAnnouncement(text) {
+    const deadline=Date.now()+15000;
+    while (Date.now()<deadline) {
+      if ((await page.locator('body').ariaSnapshot()).includes(text)) return;
+      await new Promise(resolve=>setTimeout(resolve,200));
+    }
+    throw new Error('Missing announcement: '+text);
+  }
   async function input(label, value) {
     const field = page.getByRole('textbox', {name:label}).first();
     for (let attempt=0;attempt<2;attempt++) {
@@ -58,16 +66,16 @@ async function test() {
     await input('Пароль',password);
     await button('Создать аккаунт').click();
     await button('Выйти').waitFor();
-    assert.ok(await page.getByText('Проверка Flutter',{exact:true}).isVisible());
+    assert.match(await page.locator('body').ariaSnapshot(), /Проверка Flutter/);
     console.log('Live Firebase signup and saved display name passed');
     await page.reload();
     await enableSemantics(button('Выйти'));
-    assert.ok(await page.getByText('Проверка Flutter',{exact:true}).isVisible());
+    assert.match(await page.locator('body').ariaSnapshot(), /Проверка Flutter/);
     await button('Выйти').click();
     await input('Электронная почта',email);
     await input('Пароль',password+'wrong');
     await button('Войти').click();
-    await page.getByText('Проверьте почту и пароль.',{exact:true}).waitFor();
+    await waitForAnnouncement('Проверьте почту и пароль.');
     await input('Пароль',password);
     await button('Войти').click();
     await button('Выйти').waitFor();
