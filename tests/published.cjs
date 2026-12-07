@@ -29,9 +29,17 @@ async function test() {
   }
   async function input(label, value) {
     const field = page.getByRole('textbox', {name:label}).first();
-    await field.click();
-    await page.keyboard.press('ControlOrMeta+A');
-    await page.keyboard.insertText(value);
+    for (let attempt=0;attempt<2;attempt++) {
+      await field.click();
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      const active=page.locator('input:focus,textarea:focus');
+      await active.waitFor({state:'attached',timeout:4000});
+      await active.press('ControlOrMeta+A');
+      await page.keyboard.type(value,{delay:18});
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      if (await active.inputValue()===value) return;
+    }
+    throw new Error('Value did not reach the ' + label + ' field');
   }
   let created = false;
   page.on('response', r => {
