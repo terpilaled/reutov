@@ -1,6 +1,4 @@
-// Project URL и Publishable key из окна Connect вашего проекта.
-export const projectUrl = "";
-export const publishableKey = "";
+export const projectUrl = "https://koxbnxmwteaqgsaojnig.supabase.co";
+export const publishableKey = "sb_publishable_CLpiCTceAv7zxqk-eijpzQ_1jeNWpeg";
 
-// Оставьте только способы, включённые в Supabase Auth.
-export const enabledProviders = ["google", "github", "apple"];
+export const enabledProviders = [];
