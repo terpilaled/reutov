@@ -6,6 +6,7 @@ const modes = [...document.querySelectorAll("[data-mode]")];
 const social = document.querySelector("#social");
 const providers = [...social.querySelectorAll("[data-provider]")];
 const logout = document.querySelector("#logout");
+const linkGithub = document.querySelector("#link-github");
 
 function report(message = "", kind = "info") {
   status.textContent = message;
@@ -17,6 +18,7 @@ function showAccount(user) {
   account.hidden = !user;
   document.querySelector("#account-name").textContent = user?.name || (user ? "Вы вошли" : "");
   document.querySelector("#account-email").textContent = user?.email || "";
+  if (linkGithub) linkGithub.hidden = !user?.canLinkGithub;
   if (user) forms.forEach(form => form.reset());
 }
 
@@ -25,6 +27,7 @@ function lock(locked) {
   for (const button of providers) button.disabled = locked;
   for (const button of modes) button.disabled = locked;
   logout.disabled = locked;
+  if (linkGithub) linkGithub.disabled = locked;
 }
 
 for (const button of modes) {
@@ -44,7 +47,12 @@ const messages = {
   "auth/popup-blocked": "Разрешите всплывающие окна для этой страницы и повторите вход.",
   "auth/popup-closed-by-user": "Окно входа закрыто. Можно попробовать ещё раз.",
   "auth/operation-not-allowed": "Включите этот способ входа в настройках Firebase Authentication.",
+  "auth/account-exists-with-different-credential": "У этого адреса уже есть аккаунт. Войдите тем способом, которым пользовались раньше.",
+  "auth/credential-already-in-use": "Этот способ входа уже привязан к другому аккаунту.",
+  "auth/requires-recent-login": "Войдите в аккаунт заново и повторите привязку.",
   email_not_confirmed: "Подтвердите почту по ссылке из письма и повторите вход.",
+  email_address_not_authorized: "Отправка писем на этот адрес недоступна. Владельцу сайта нужно подключить почтовый сервис в Supabase.",
+  over_email_send_rate_limit: "Достигнут лимит отправки писем. Проверьте уже полученные письма или попробуйте позже.",
 };
 export function showError(error) {
   report(messages[error?.code] || error?.message || "Не удалось выполнить запрос. Попробуйте ещё раз.", "error");
@@ -105,6 +113,7 @@ export async function start({ configured, setupHint, enabledProviders, connect }
       button.addEventListener("click", () => perform(() => auth.oauth(button.dataset.provider)));
     }
     logout.addEventListener("click", () => perform(auth.logout));
+    linkGithub?.addEventListener("click", () => perform(auth.linkGithub));
     report();
     await auth.observe(showAccount);
     lock(false);

@@ -27,7 +27,8 @@ async function connect() {
         email, password, options: { data: { name }, emailRedirectTo: redirectTo },
       });
       if (error) throw error;
-      return data.session ? "Аккаунт создан." : "Проверьте почту и откройте ссылку для подтверждения регистрации.";
+      if (data.session) return "Аккаунт создан.";
+      return `Проверьте почту ${email}, в том числе папку «Спам». Для завершения регистрации откройте ссылку из письма. Если вы уже подтверждали адрес, перейдите во «Вход».`;
     },
     async login(email, password) {
       const { error } = await auth.signInWithPassword({ email, password });
