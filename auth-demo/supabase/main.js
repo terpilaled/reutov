@@ -1,4 +1,4 @@
-import { start } from "../assets/auth.js";
+import { start } from "../assets/auth.js?v=2";
 import { enabledProviders, projectUrl, publishableKey } from "./config.js";
 
 async function connect() {
@@ -6,11 +6,14 @@ async function connect() {
   const url = new URL(location.href);
   const fragment = new URLSearchParams(url.hash.slice(1));
   const returnError = fragment.get("error_description") || url.searchParams.get("error_description");
+  const returnCode = fragment.get("error_code") || url.searchParams.get("error_code");
   const redirectTo = new URL("./", location.href).href;
   const { auth } = createClient(projectUrl, publishableKey);
 
   return {
-    returnError: returnError && new Error(returnError),
+    returnError: returnCode === "otp_expired"
+      ? new Error("Ссылка истекла или уже использована. Введите почту и пароль во вкладке «Вход». Если адрес ещё не подтверждён, вы сможете запросить новое письмо.")
+      : returnError && new Error(returnError),
     async observe(callback) {
       const { error } = await auth.getSession();
       if (error) throw error;
@@ -28,10 +31,16 @@ async function connect() {
       });
       if (error) throw error;
       if (data.session) return "Аккаунт создан.";
-      return `Проверьте почту ${email}, в том числе папку «Спам». Для завершения регистрации откройте ссылку из письма. Если вы уже подтверждали адрес, перейдите во «Вход».`;
+      return { confirmationEmail: email };
+    },
+    async resendConfirmation(email) {
+      const { error } = await auth.resend({ type: "signup", email, options: { emailRedirectTo: redirectTo } });
+      if (error) throw error;
+      return "Запрос принят. Проверьте входящие и папку «Спам».";
     },
     async login(email, password) {
       const { error } = await auth.signInWithPassword({ email, password });
+      if (error?.code === "email_not_confirmed") return { confirmationEmail: email };
       if (error) throw error;
       return "Вход выполнен.";
     },
