@@ -18,10 +18,8 @@ async function connect() {
 
   let render;
   const profile = user => user && ({
-    name: user.displayName,
-    email: user.email,
-    canLinkGithub: enabledProviders.includes("github") &&
-      !user.providerData.some(provider => provider.providerId === "github.com"),
+    name: user.displayName || user.providerData.find(provider => provider.displayName)?.displayName,
+    email: user.email || user.providerData.find(provider => provider.email)?.email,
   });
   return {
     async observe(callback) {
@@ -45,28 +43,8 @@ async function connect() {
       return "Вход выполнен.";
     },
     async oauth(provider) {
-      try {
-        await sdk.signInWithPopup(auth, providers[provider]);
-      } catch (error) {
-        if (provider === "github" && error.code === "auth/account-exists-with-different-credential") {
-          throw new Error("Почта GitHub уже используется в этом кабинете. Войдите как раньше — через Google или по паролю. Затем нажмите «Привязать GitHub» в профиле.");
-        }
-        throw error;
-      }
+      await sdk.signInWithPopup(auth, providers[provider]);
       return "Вход выполнен.";
-    },
-    async linkGithub() {
-      const user = auth.currentUser;
-      if (!user) throw new Error("Войдите в аккаунт и повторите привязку.");
-      try {
-        await sdk.linkWithPopup(user, providers.github);
-      } catch (error) {
-        if (error.code !== "auth/provider-already-linked") throw error;
-        await sdk.reload(user);
-      }
-      if (auth.currentUser?.uid !== user.uid) return "";
-      render(profile(user));
-      return "GitHub привязан. Теперь через него можно входить в этот кабинет.";
     },
     async logout() {
       await sdk.signOut(auth);
