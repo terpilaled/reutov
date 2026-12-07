@@ -25,9 +25,7 @@
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Откройте [страницу выбора](http://localhost:8000/auth-demo/), [Firebase](http://localhost:8000/auth-demo/firebase/) или [Supabase](http://localhost:8000/auth-demo/supabase/). Для загрузки SDK браузеру нужен интернет. Команда останавливается сочетанием Ctrl+C.
-
-Если запускаете сервер изнутри папки `auth-demo`, откройте [главную](http://localhost:8000/) и используйте для Supabase адрес `http://localhost:8000/supabase/` вместо варианта с `auth-demo/`.
+Откройте [страницу выбора](http://localhost:8000/), [Firebase](http://localhost:8000/auth-demo/firebase/) или [Supabase](http://localhost:8000/auth-demo/supabase/). Для загрузки SDK браузеру нужен интернет. Команда останавливается сочетанием Ctrl+C.
 
 ## Адреса для входа
 
@@ -60,7 +58,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Чтобы разместить код через браузер, откройте репозиторий, выберите **Add file → Upload files**, перетащите распакованную папку `auth-demo` целиком и нажмите **Commit changes**. В GitHub должны появиться пути `auth-demo/firebase/index.html` и `auth-demo/supabase/index.html`.
 
-GitHub Actions проверяет счётчик, собирает его для браузера и публикует сайт при обновлении ветки `main`. [Открыть страницу выбора сервиса](https://terpilaled.github.io/reutov/auth-demo/).
+GitHub Actions проверяет формы входа и счётчик, собирает Flutter для браузера и публикует сайт при обновлении ветки `main`. [Открыть главную страницу](https://terpilaled.github.io/reutov/).
 
 ## Как проверить подключение
 
