@@ -56,7 +56,7 @@ async function test() {
   try {
     await page.goto(root);
     assert.equal(await page.getByRole('navigation').getByRole('link').count(), 3);
-    await page.getByRole('link',{name:/Firebase/}).click();
+    await page.getByRole('navigation').getByRole('link',{name:/Firebase/}).click();
     await enableSemantics(button('Регистрация'));
     assert.equal(await page.locator('flutter-view').count(),1);
     console.log('Published home and Flutter Firebase form passed');
@@ -68,6 +68,52 @@ async function test() {
     await button('Выйти').waitFor();
     assert.match(await page.locator('body').ariaSnapshot(), /Проверка Flutter/);
     console.log('Live Firebase signup and saved display name passed');
+    const session = await identity('signInWithPassword', { email, password, returnSecureToken:true });
+    assert.ok(session.localId && session.idToken);
+    const uid = session.localId;
+    console.log('Temporary note path demoNotes/' + uid);
+    const rtdb = 'https://reutov-5b4e6-default-rtdb.europe-west1.firebasedatabase.app/demoNotes/' + uid + '.json';
+    const fs = 'https://firestore.googleapis.com/v1/projects/reutov-5b4e6/databases/(default)/documents/demoNotes/' + uid;
+    async function readBack(realtime, expected) {
+      const url = realtime ? rtdb + '?auth=' + encodeURIComponent(session.idToken) : fs;
+      const headers = realtime ? {} : {Authorization: 'Bearer ' + session.idToken};
+      for (let retry=0;retry<8;retry++) {
+        const response = await fetch(url,{headers,signal:AbortSignal.timeout(10000)});
+        if (response.ok) {
+          const doc = await response.json();
+          if ((realtime ? doc?.text : doc?.fields?.text?.stringValue) === expected) return;
+        }
+        await new Promise(resolve=>setTimeout(resolve,500));
+      }
+      throw new Error('Backend did not confirm the expected note in ' + (realtime ? 'Realtime Database' : 'Cloud Firestore'));
+    }
+    await button('Мои заметки').click();
+    for (const [label, text] of [['Realtime Database','check realtime'],['Cloud Firestore','check firestore']]) {
+      const realtime = label === 'Realtime Database';
+      if (!realtime) await button(label).click();
+      await waitForAnnouncement('Здесь пока нет заметки.');
+      await input('Новый текст', text);
+      await button('Сохранить').click();
+      await readBack(realtime, text);
+      const guest = await fetch(realtime ? rtdb : fs, {signal:AbortSignal.timeout(10000)});
+      assert.ok([401,403].includes(guest.status));
+      console.log(label + ' verified server read after Flutter write and denial of guest access');
+      const changed = text + ' updated';
+      const result = await fetch(realtime ? rtdb + '?auth=' + encodeURIComponent(session.idToken) : fs, {
+        method:realtime?'PUT':'PATCH',
+        headers:{'Content-Type':'application/json',...(realtime ? {} : {Authorization:'Bearer ' + session.idToken})},
+        body: JSON.stringify(realtime ? {text:changed} : {fields:{text:{stringValue:changed}}}),
+        signal:AbortSignal.timeout(15000)
+      });
+      assert.ok(result.ok);
+      await waitForAnnouncement(changed);
+      console.log(label + ' delivered the server update to the live Flutter screen');
+    }
+    await button('Realtime Database').click();
+    await waitForAnnouncement('check realtime updated');
+    await page.getByRole('button',{name:/Назад|Back/i}).first().click();
+    await button('Выйти').waitFor();
+    console.log('Separate documents and Navigator back passed');
     await page.reload();
     await enableSemantics(button('Выйти'));
     assert.match(await page.locator('body').ariaSnapshot(), /Проверка Flutter/);
