@@ -86,6 +86,7 @@ void main() {
     store.streams[NoteSource.firestore]!.add('Вторая вкладка');
     await tester.pumpAndSettle();
     expect(find.text('Вторая вкладка'), findsOneWidget);
+    expect(find.bySemanticsLabel('Вторая вкладка'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Выйти'), findsOneWidget);

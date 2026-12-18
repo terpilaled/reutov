@@ -116,11 +116,17 @@ class _NotesPanelState extends State<NotesPanel> {
         ],
       );
     }
-    if (note == null)
+    if (note == null) {
       return const LinearProgressIndicator(semanticsLabel: 'Чтение заметки');
+    }
     return note!.isEmpty
         ? const Text('Здесь пока нет заметки.')
-        : SelectableText(note!);
+        : Semantics(
+            container: true,
+            label: note,
+            excludeSemantics: true,
+            child: SelectableText(note!),
+          );
   }
 
   @override
