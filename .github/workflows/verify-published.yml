@@ -1,19 +1,63 @@
-name: Test published applications in Chrome
+name: Check live Firebase in Chrome and the Android APK
 on:
   push:
     branches: [qa/published-flutter]
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Install browser test driver
         run: npm install --prefix "$RUNNER_TEMP/browser-tools" --no-audit --no-fund playwright-core@1.58.2
+      - name: Wait for the active main deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list --workflow pages.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
+          for attempt in {1..48}; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.conclusion // .status')
+            echo "Main deployment $run is $result"
+            case "$result" in
+              success) exit 0 ;;
+              failure|cancelled|timed_out) exit 1 ;;
+            esac
+            sleep 20
+          done
+          exit 1
       - name: Check published applications
         run: NODE_PATH="$RUNNER_TEMP/browser-tools/node_modules" node tests/published.cjs
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download the public APK and verify its checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern 'app-release.apk*'
+          sha256sum --check app-release.apk.sha256
+      - name: Prepare the disposable Android runner
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends acl tesseract-ocr tesseract-ocr-rus
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+      - name: Install and open the APK on Android 13
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_4
+          disable-animations: true
+          script: bash tests/launch-android.sh
