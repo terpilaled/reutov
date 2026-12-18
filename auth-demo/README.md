@@ -18,11 +18,11 @@
 | Ограничение доступа к `demoNotes/{uid}` | [Realtime Database](../database.rules.json) и [Cloud Firestore](../firestore.rules) |
 | Сборки при каждом push | [pages.yml](../.github/workflows/pages.yml) |
 
-### Настройка баз в Firebase
+### Подключение к Firebase
 
-Для работы с облаком в проекте `reutov-5b4e6` нужны [Realtime Database](https://console.firebase.google.com/project/reutov-5b4e6/database) в регионе `europe-west1` и [Cloud Firestore](https://console.firebase.google.com/project/reutov-5b4e6/firestore) в режиме Native с базой `(default)`. При создании выберите закрытые правила. Затем опубликуйте правила из таблицы в соответствующих вкладках **Rules**. Для проекта с другими коллекциями сначала объедините правила, сохранив прежние ограничения. Публикация сайта сама по себе не меняет правила Firebase.
+В проекте `reutov-5b4e6` настроены [Realtime Database](https://console.firebase.google.com/project/reutov-5b4e6/database/reutov-5b4e6-default-rtdb/data) и [Cloud Firestore](https://console.firebase.google.com/project/reutov-5b4e6/firestore) с базой `(default)`. Обе базы находятся в регионе `europe-west1`. В каждой включены правила из таблицы. Пользователь может читать и обновлять только свою заметку длиной до 500 символов. Публикация сайта сама по себе не меняет правила Firebase.
 
-Для Android используется пакет `ru.reutov.reutov_firebase`. Параметры подключения заданы в [firebase_options.dart](firebase/lib/firebase_options.dart). Для другого экземпляра Realtime Database передайте `--dart-define=FIREBASE_DATABASE_URL=...` при запуске или сборке. Идентификатор приложения Android можно задать через `--dart-define=FIREBASE_ANDROID_APP_ID=...`.
+В Firebase зарегистрировано приложение **Reutov Notes** с пакетом `ru.reutov.reutov_firebase`. [firebase_options.dart](firebase/lib/firebase_options.dart) выбирает отдельные App ID для Android и Web. Для другого экземпляра Realtime Database передайте `--dart-define=FIREBASE_DATABASE_URL=...` при запуске или сборке. Идентификатор приложения Android можно задать через `--dart-define=FIREBASE_ANDROID_APP_ID=...`.
 
 ### Проверки и сборка
 

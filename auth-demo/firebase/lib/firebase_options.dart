@@ -7,7 +7,7 @@ const firebaseOptions = FirebaseOptions(
       ? '1:807528424732:web:7e47a256de27c00e2bc6d9'
       : String.fromEnvironment(
           'FIREBASE_ANDROID_APP_ID',
-          defaultValue: '1:807528424732:web:7e47a256de27c00e2bc6d9',
+          defaultValue: '1:807528424732:android:acb5f3ef2b4342a32bc6d9',
         ),
   messagingSenderId: '807528424732',
   projectId: 'reutov-5b4e6',
