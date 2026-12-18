@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class AccountPage extends StatefulWidget {
-  const AccountPage({super.key, required this.auth, required this.onBack});
+  const AccountPage({
+    super.key, required this.auth, this.onBack, this.notesBuilder, this.showProviders = true,
+  });
   final FirebaseAuth auth;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
+  final Widget Function(User)? notesBuilder;
+  final bool showProviders;
 
   @override
   State<AccountPage> createState() => _AccountPageState();
@@ -29,6 +33,9 @@ class _AccountPageState extends State<AccountPage> {
     super.initState();
     subscription = widget.auth.userChanges().listen((current) {
       if (busy) return;
+      if (user != null && user?.uid != current?.uid) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
       setState(() {
         user = current;
         ready = true;
@@ -160,8 +167,8 @@ class _AccountPageState extends State<AccountPage> {
         ),
         const SizedBox(height: 20),
         FilledButton(onPressed: busy ? null : submit, child: Text(registering ? 'Создать аккаунт' : 'Войти')),
-        const SizedBox(height: 12),
-        Row(children: [
+        if (widget.showProviders) const SizedBox(height: 12),
+        if (widget.showProviders) Row(children: [
           Expanded(child: OutlinedButton(
             onPressed: busy ? null : () => runAction(() async { await widget.auth.signInWithPopup(GoogleAuthProvider()); }),
             child: const Text('Google'),
@@ -183,8 +190,32 @@ class _AccountPageState extends State<AccountPage> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(displayName ?? 'Вы вошли', style: Theme.of(context).textTheme.titleLarge),
       if (address != null) SelectableText(address),
+      if (widget.notesBuilder != null) ...[
+        const SizedBox(height: 20),
+        FilledButton.icon(
+          onPressed: busy ? null : () => Navigator.push<void>(context,
+            MaterialPageRoute<void>(builder: (context) => Scaffold(
+              appBar: AppBar(
+                leading: BackButton(onPressed: () => Navigator.pop(context)),
+                title: const Text('Личный кабинет'),
+              ),
+              body: SafeArea(child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Center(child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Card(margin: EdgeInsets.zero, color: Colors.white,
+                    child: Padding(padding: const EdgeInsets.all(20),
+                      child: widget.notesBuilder!(current))),
+                )),
+              )),
+            )),
+          ),
+          icon: const Icon(Icons.edit_note),
+          label: const Text('Мои заметки'),
+        ),
+      ],
       const SizedBox(height: 20),
-      FilledButton(onPressed: busy ? null : () => runAction(widget.auth.signOut), child: const Text('Выйти')),
+      OutlinedButton(onPressed: busy ? null : () => runAction(widget.auth.signOut), child: const Text('Выйти')),
     ]);
   }
 
@@ -195,7 +226,8 @@ class _AccountPageState extends State<AccountPage> {
       child: Center(child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 430),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          TextButton.icon(onPressed: widget.onBack, icon: const Icon(Icons.arrow_back), label: const Text('Выбор приложения')),
+          if (widget.onBack != null)
+            TextButton.icon(onPressed: widget.onBack, icon: const Icon(Icons.arrow_back), label: const Text('Выбор приложения')),
           Card(color: Colors.white, margin: EdgeInsets.zero, child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

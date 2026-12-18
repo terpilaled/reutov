@@ -25,6 +25,7 @@ h2 { font-size: 1.25rem; margin-bottom: 4px; }
   border-radius: 10px; text-decoration: none;
 }
 .services a:hover { background: #e4eddf; }
+.apk { display: block; margin-top: 20px; font-size: .94rem; text-align: center; color: #20543d; text-underline-offset: 4px; }
 .back { display: inline-block; margin: 0 0 16px 3px; color: #42584b; font-size: .9rem; }
 .service { margin: 0 0 8px; color: #2b664c; font-weight: 650; }
 .switch, .providers { display: flex; gap: 6px; }

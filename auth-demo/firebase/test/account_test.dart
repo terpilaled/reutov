@@ -6,6 +6,8 @@ import 'package:reutov_firebase/account_page.dart';
 
 class TestUser extends Fake implements User {
   @override
+  String get uid => 'demo';
+  @override
   String email = 'demo@example.org';
   @override
   String? displayName;

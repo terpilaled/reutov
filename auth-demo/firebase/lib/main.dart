@@ -2,10 +2,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:web/web.dart' as web;
+import 'package:flutter/foundation.dart';
 
 import 'account_page.dart';
+import 'chooser.dart';
 import 'firebase_options.dart';
+import 'note_store.dart';
+import 'notes_panel.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +26,7 @@ class _AccountAppState extends State<AccountApp> {
   late Future<FirebaseAuth> connection = connect();
 
   Future<FirebaseAuth> connect() async {
-    await Firebase.initializeApp(options: webOptions).timeout(const Duration(seconds: 25));
+    await Firebase.initializeApp(options: firebaseOptions).timeout(const Duration(seconds: 25));
     final auth = FirebaseAuth.instance;
     await auth.setLanguageCode('ru');
     return auth;
@@ -47,7 +50,12 @@ class _AccountAppState extends State<AccountApp> {
         if (snapshot.hasData) {
           return AccountPage(
             auth: snapshot.requireData,
-            onBack: () => web.window.location.assign(Uri.base.resolve('../../').toString()),
+            onBack: backToChooser,
+            showProviders: kIsWeb,
+            notesBuilder: (user) => NotesPanel(
+              key: ValueKey(user.uid),
+              store: FirebaseNoteStore(user.uid),
+            ),
           );
         }
         return Scaffold(body: Center(
