@@ -39,6 +39,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            auth-demo/firebase/android/**/*.gradle.kts
+            auth-demo/firebase/android/gradle/wrapper/gradle-wrapper.properties
+            auth-demo/firebase/pubspec.lock
       - name: Install Flutter
         run: |
           git clone --quiet --depth 1 --branch 3.38.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
@@ -48,7 +53,16 @@ jobs:
         run: |
           flutter config --no-analytics
           flutter pub get --enforce-lockfile
-          flutter build apk --release --no-pub
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if flutter build apk --release --no-pub 2>&1 | tee "$RUNNER_TEMP/apk.log"; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Eq 'status code (429|50[0234])|Read timed out|Connection reset' "$RUNNER_TEMP/apk.log"; then
+              exit 1
+            fi
+            sleep "$((attempt * 45))"
+          done
           apk=build/app/outputs/flutter-apk/app-release.apk
           test -s "$apk"
           unzip -tq "$apk"
